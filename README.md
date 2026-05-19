@@ -1,6 +1,6 @@
 # Trading Skills — AI-Powered Market Analysis
 
-Most retail traders juggle 5+ tabs — broker, charting platform, screener, news feed, spreadsheet — just to decide whether to enter a trade. This project collapses all of that into a single conversational interface powered by Claude.
+Most retail traders juggle 5+ tabs — broker, charting platform, screener, news feed, spreadsheet — just to decide whether to enter a trade. This project collapses all of that into a single conversational interface powered by AI coding assistants such as Codex and Claude.
 
 Ask a question in plain English, get back real data: technicals, fundamentals, option Greeks, risk metrics, earnings dates, correlation matrices, and full PDF reports. Connect your Interactive Brokers account and it manages your portfolio too — finds roll candidates for expiring shorts, flags earnings risk, and generates action reports.
 
@@ -15,9 +15,9 @@ Ask a question in plain English, get back real data: technicals, fundamentals, o
 ```
 You: Scan AAPL,MSFT,NVDA,GOOGL,AMZN for bullish trends, then check the top picks for PMCC suitability
 
-Claude: [runs scanner-bullish → filters top scores → runs scanner-pmcc]
-        NVDA: Bullish score 8/10, PMCC score 9.2/11 — LEAPS $95 call (Δ0.82),
-        sell $140 call (Δ0.18), net debit $5,420, annual yield 47%...
+Assistant: [runs scanner-bullish → filters top scores → runs scanner-pmcc]
+           NVDA: Bullish score 8/10, PMCC score 9.2/11 — LEAPS $95 call (Δ0.82),
+           sell $140 call (Δ0.18), net debit $5,420, annual yield 47%...
 ```
 
 **Another example** — correlation check before adding to a portfolio:
@@ -25,8 +25,8 @@ Claude: [runs scanner-bullish → filters top scores → runs scanner-pmcc]
 ```
 You: Show correlation for SPY,GOOG,NVDA,ZM,RTX,PFE,XOM
 
-Claude: NVDA is the standout diversifier — near-zero correlation with everything.
-        RTX/XOM at 0.86 — little diversification benefit between them.
+Assistant: NVDA is the standout diversifier — near-zero correlation with everything.
+           RTX/XOM at 0.86 — little diversification benefit between them.
 ```
 
 ### Real sessions in Claude Desktop (free account)
@@ -39,13 +39,13 @@ Claude: NVDA is the standout diversifier — near-zero correlation with everythi
 
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/) package manager
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Claude Desktop](https://claude.ai/download), or [Cursor](https://cursor.com/) with third-party skills enabled (fully installed and authenticated)
+- [Codex](https://developers.openai.com/codex/), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Claude Desktop](https://claude.ai/download), or [Cursor](https://cursor.com/) with third-party skills enabled (fully installed and authenticated)
 - Optional: TWS or IB Gateway for portfolio features
 
 
 ## Two Ways to Use
 
-### Claude Code / Cursor (Full Experience)
+### Codex / Claude Code / Cursor (Full Experience)
 
 #### Installation
 
@@ -55,11 +55,11 @@ cd trading_skills
 uv sync
 ```
 
-Run Claude Code or Cursor in the repository root. All skills are available as interactive commands — ask questions about your IBKR portfolio, symbols, or companies of interest.
+Run Codex, Claude Code, or Cursor in the repository root. Codex reads repo-local skills from `.agents/skills/`; Claude Code reads `.claude/skills/`. Ask questions about your IBKR portfolio, symbols, or companies of interest.
 
-### MCP Server (Claude Desktop)
+### MCP Server (Codex or Claude Desktop)
 
-The MCP server is a lightweight alternative for use with Claude Desktop (including the free tier). It exposes 23 trading analysis tools directly to Claude Desktop without needing Claude Code.
+The MCP server is a lightweight alternative for use with Codex or Claude Desktop (including the free tier). It exposes trading analysis tools directly to the assistant without needing the repo-local skills.
 
 #### Installation
 
@@ -115,6 +115,13 @@ The MCP server is a lightweight alternative for use with Claude Desktop (includi
    Replace the path with the output from step 2.
 
 4. Restart Claude Desktop. Don't worry if you see an MCP error message — it will disappear once you try some of the examples below.
+
+   For Codex, add the server to `.codex/config.toml` or your global Codex config:
+
+   ```toml
+   [mcp_servers.trading-skills]
+   command = "/full/path/to/trading-skills-mcp"
+   ```
 
 #### Installation from GitHub
 
@@ -247,7 +254,7 @@ To use IB features:
 
 Whale-detection features (`option_whales`, `whales_hunter`) require a [Massive](https://massive.com/) API key (the platform was previously known as Polygon.io).
 
-### Claude Code / Cursor
+### Codex / Claude Code / Cursor
 
 Create a `.env` file in the repository root:
 
@@ -257,7 +264,7 @@ MASSIVE_API_KEY=your_polygon_api_key_here
 
 The library loads it automatically via `python-dotenv`.
 
-### MCP Server (Claude Desktop)
+### MCP Server (Codex or Claude Desktop)
 
 Pass the key through the `env` field in `claude_desktop_config.json`:
 
@@ -291,6 +298,14 @@ Pass the key through the `env` field in `claude_desktop_config.json`:
 
 > The `env` block is merged with the system environment, so other variables are not affected.
 
+For Codex MCP config, pass the key through the server `env` table:
+
+```toml
+[mcp_servers.trading-skills]
+command = "/full/path/to/trading-skills-mcp"
+env = { MASSIVE_API_KEY = "your_massive_api_key_here" }
+```
+
 ## Development
 
 ```bash
@@ -302,7 +317,7 @@ uv run ruff check src/ tests/
 uv run ruff format src/ tests/
 
 # Test individual script
-uv run python .claude/skills/fundamentals/scripts/fundamentals.py AAPL
+uv run python .agents/skills/fundamentals/scripts/fundamentals.py AAPL
 
 # Debug MCP server with MCP Inspector
 npx @modelcontextprotocol/inspector uv run python -m mcp_server.server
@@ -311,12 +326,12 @@ npx @modelcontextprotocol/inspector uv run python -m mcp_server.server
 ## Architecture
 
 ```
-User Query → Claude Code/Desktop → Skill or MCP Tool → Python Script → Response
+User Query → Codex/Claude Code/Desktop → Skill or MCP Tool → Python Script → Response
 ```
 
-Skills are SKILL.md files in `.claude/skills/` that instruct Claude how to fetch and analyze data using Python scripts. Skill scripts live under `.claude/skills/<skill-name>/scripts/`, and progressive reference material belongs in `.claude/skills/<skill-name>/references/`.
+Skills are SKILL.md files that instruct the assistant how to fetch and analyze data using Python scripts. Codex skills live under `.agents/skills/<skill-name>/`, while Claude Code skills remain under `.claude/skills/<skill-name>/` for compatibility.
 
-The MCP server (`mcp_server/server.py`) wraps the same Python scripts as tools for Claude Desktop via the FastMCP framework.
+The MCP server (`mcp_server/server.py`) wraps the same Python logic as tools for Codex and Claude Desktop via the FastMCP framework.
 
 ## Data Sources
 

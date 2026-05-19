@@ -9,6 +9,25 @@ MCP server providing trading analysis tools for stock quotes, technical analysis
 .venv/bin/python -m mcp_server.server
 ```
 
+## Codex Configuration
+
+1. Install (requires Python 3.12+):
+   ```bash
+   pip install trading-skills
+   ```
+
+2. Find the full path:
+   ```bash
+   which trading-skills-mcp
+   ```
+
+3. Add to `.codex/config.toml` or your global Codex config:
+   ```toml
+   [mcp_servers.trading-skills]
+   command = "/full/path/to/trading-skills-mcp"
+   ```
+   Replace `/full/path/to/trading-skills-mcp` with the output from step 2.
+
 ## Claude Desktop Configuration
 
 1. Install (requires Python 3.12+):
